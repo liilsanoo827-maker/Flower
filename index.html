@@ -1,225 +1,138 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>для тебя 🌸</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #000;
-      color: #ff4da6;
-      font-family: 'Courier New', Courier, monospace;
-      overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 72vh;
-    }
-    .terminal {
-      width: 92%;
-      max-width: 440px;
-      height: 24vh;
-      margin-bottom: 16px;
-      background: rgba(18, 18, 22, 0.92);
-      border: 1px solid rgba(255, 77, 166, 0.25);
-      border-radius: 12px;
-      padding: 10px 14px;
-      box-shadow: 0 0 25px rgba(255, 42, 133, 0.15);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .term-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #8e8e93;
-    }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
-    .red { background: #ff5f56; }
-    .yellow { background: #ffbd2e; }
-    .green { background: #27c93f; }
-    .term-title { margin-left: auto; margin-right: auto; }
-    .term-body {
-      font-size: 11px;
-      line-height: 1.45;
-      color: #d1d1d6;
-      white-space: pre;
-      overflow: hidden;
-    }
-    .kw { color: #ff79c6; }
-    .fn { color: #50fa7b; }
-    .str { color: #f1fa8c; }
-    .num { color: #bd93f9; }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>дурак 🌺</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#d87a96;font-family:'Courier New',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+canvas{display:block;width:100%;height:73vh}
+.terminal{width:92%;max-width:440px;height:23vh;margin-bottom:16px;background:rgba(16,14,18,.92);border:1px solid rgba(216,122,150,.25);border-radius:12px;padding:10px 14px;box-shadow:0 0 25px rgba(180,65,100,.16);display:flex;flex-direction:column;overflow:hidden}
+.term-header{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:#8e8e93}
+.dot{width:10px;height:10px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
+.term-title{margin:0 auto}
+.term-body{font-size:11px;line-height:1.45;color:#d1d1d6;white-space:pre;overflow:hidden}
+.kw{color:#e07a9a}.fn{color:#78dce8}.str{color:#f5b8c8}.num{color:#bd93f9}
+</style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-
-  <div class="terminal">
-    <div class="term-header">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="term-title">bloom.py — main()</span>
-    </div>
-    <div class="term-body" id="codeBox"></div>
-  </div>
-
-  <script>
-    const PHRASE = "для тебя ";
-    const FLOWER_RGB = new Array(255, 60, 150);
-    const LAYERS = new Array(5, 8, 11, 14, 16);
-
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-
-    let W, H;
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas.clientWidth;
-      H = canvas.clientHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    const codeLines = new Array(
-      '<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):',
-      '    k = LAYERS.at(layer)',
-      '    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span>',
-      '    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))',
-      '    width = length * math.sin(math.pi * u) ** <span class="num">0.75</span>',
-      '    <span class="kw">return</span> rotate(phi, along(u * length, a), v * width)',
-      '',
-      '<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
-      '    bloom = ease((t - <span class="num">0.4</span>) / <span class="num">3.8</span>)',
-      '    screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)',
-      '',
-      '<span class="kw">def</span> <span class="fn">main</span>():',
-      '    screen = Screen(title=<span class="str">"' + PHRASE.trim() + ' 🌸"</span>)',
-      '    <span class="kw">while</span> screen.open: screen.flip(fps=<span class="num">60</span>)'
-    );
-
-    let lineIdx = 0;
-    const codeBox = document.getElementById("codeBox");
-    setInterval(() => {
-      if (lineIdx < codeLines.length) {
-        codeBox.innerHTML += codeLines.at(lineIdx) + "\n";
-        codeBox.scrollTop = codeBox.scrollHeight;
-        lineIdx++;
-      }
-    }, 260);
-
-    const startTime = performance.now();
-
-    function easeOutCubic(x) {
-      x = Math.max(0, Math.min(1, x));
-      return 1 - Math.pow(1 - x, 3);
-    }
-
-    function draw(now) {
-      const t = (now - startTime) / 1000;
-      const bloom = easeOutCubic((t - 0.3) / 3.5);
-      const yaw = t * 0.55;
-      const pitch = 0.52 + Math.sin(t * 0.7) * 0.08;
-
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, W, H);
-
-      const points = new Array();
-      const scale = Math.min(W, H) * 0.34;
-      let charCounter = 0;
-
-      for (let l = 0; l < LAYERS.length; l++) {
-        const count = LAYERS.at(l);
-        const layerRatio = l / (LAYERS.length - 1);
-        const maxTilt = 0.18 + layerRatio * 1.05;
-        const tilt = 0.08 + maxTilt * bloom;
-        const petalLen = (0.48 + layerRatio * 0.55) * (0.35 + 0.65 * bloom);
-
-        for (let p = 0; p < count; p++) {
-          const baseAngle = (Math.PI * 2 * p) / count + l * 0.45;
-
-          for (let ui = 1; ui <= 9; ui++) {
-            const u = ui / 9;
-            const halfW = Math.sin(Math.PI * u) * (0.22 + layerRatio * 0.16) * (0.3 + 0.7 * bloom);
-            const stepsV = Math.max(1, Math.round(halfW * 18));
-
-            for (let vi = -stepsV; vi <= stepsV; vi++) {
-              const v = stepsV === 0 ? 0 : vi / stepsV;
-              const r = u * petalLen;
-              const cup = (1 - v * v) * 0.14 * Math.sin(Math.PI * u);
-
-              let lx = Math.sin(tilt) * r + cup * Math.cos(tilt);
-              let ly = Math.cos(tilt) * r - cup * Math.sin(tilt);
-              let lz = v * halfW;
-
-              const cosA = Math.cos(baseAngle);
-              const sinA = Math.sin(baseAngle);
-              let wx = lx * cosA - lz * sinA;
-              let wz = lx * sinA + lz * cosA;
-              let wy = ly;
-
-              const cosY = Math.cos(yaw);
-              const sinY = Math.sin(yaw);
-              let rx = wx * cosY - wz * sinY;
-              let rz = wx * sinY + wz * cosY;
-
-              const cosP = Math.cos(pitch);
-              const sinP = Math.sin(pitch);
-              let ry = wy * cosP - rz * sinP;
-              let fz = wy * sinP + rz * cosP;
-
-              const shade = Math.max(0.25, Math.min(1, 0.35 + u * 0.55 + (fz + 1) * 0.2));
-              const ch = PHRASE.charAt(charCounter % PHRASE.length);
-              charCounter++;
-
-              points.push({
-                x: W / 2 + rx * scale,
-                y: H * 0.54 - ry * scale,
-                z: fz,
-                shade,
-                ch
-              });
-            }
-          }
-        }
-      }
-
-      points.sort((a, b) => a.z - b.z);
-      ctx.font = "bold 10px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const R = FLOWER_RGB.at(0);
-      const G = FLOWER_RGB.at(1);
-      const B = FLOWER_RGB.at(2);
-
-      for (let i = 0; i < points.length; i++) {
-        const pt = points.at(i);
-        const r = Math.round(R * pt.shade);
-        const g = Math.round(G * pt.shade);
-        const b = Math.round(B * pt.shade);
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        ctx.fillText(pt.ch, pt.x, pt.y);
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    requestAnimationFrame(draw);
-  </script>
+<canvas id="scene"></canvas>
+<div class="terminal">
+<div class="term-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="term-title">lilies.py — bloom()</span></div>
+<div class="term-body" id="codeBox"></div>
+</div>
+<script>
+const PHRASE="дурак ";
+const canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
+let W,H;
+function resize(){const d=Math.min(window.devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+window.addEventListener("resize",resize);resize();
+const codeLines=new Array(
+'<span class="kw">def</span> <span class="fn">lily_petal</span>(i, u, v, bloom):',
+'    arch = math.sin(u * math.pi * <span class="num">0.85</span>) * bloom',
+'    taper = (<span class="num">1</span> - u) ** <span class="num">0.62</span> * math.sin(u * math.pi)',
+'    <span class="kw">return</span> curve_recurve(i * <span class="num">60</span>, u, v * taper, arch)',
+'',
+'<span class="kw">def</span> <span class="fn">bouquet</span>(screen, t):',
+'    bloom = ease((t - <span class="num">0.3</span>) / <span class="num">3.6</span>)',
+'    render_stems(count=<span class="num">3</span>, bud=<span class="num">True</span>)',
+'',
+'<span class="kw">def</span> <span class="fn">main</span>():',
+'    screen = Screen(title=<span class="str">"дурак 🌺"</span>)',
+'    <span class="kw">while</span> screen.open: screen.flip(fps=<span class="num">60</span>)'
+);
+let lineIdx=0;const codeBox=document.getElementById("codeBox");
+setInterval(()=>{if(lineIdx<codeLines.length){codeBox.innerHTML+=codeLines.at(lineIdx)+"\n";codeBox.scrollTop=codeBox.scrollHeight;lineIdx++}},260);
+const startTime=performance.now();
+function easeOutCubic(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}
+function rotVec(x,y,z,rx,ry,rz){
+let c=Math.cos(rx),s=Math.sin(rx),y1=y*c-z*s,z1=y*s+z*c;y=y1;z=z1;
+c=Math.cos(ry);s=Math.sin(ry);let x1=x*c+z*s;z1=-x*s+z*c;x=x1;z=z1;
+c=Math.cos(rz);s=Math.sin(rz);x1=x*c-y*s;y1=x*s+y*c;
+return new Array(x1,y1,z);
+}
+function addLily(pts,o){
+const{ox,oy,oz,rx,ry,rz,size,bloom,isBud,yaw,pitch,charRef}=o;
+for(let p=0;p<6;p++){
+const layer=p%2,baseA=(Math.PI*2*p)/6+layer*0.08;
+const openA=isBud?0.06:(0.12+bloom*(0.95+layer*0.12));
+const len=size*(isBud?0.85:(0.48+0.56*bloom));
+for(let ui=1;ui<=13;ui++){
+const u=ui/13,taper=Math.pow(1-u*0.92,0.55)*Math.sin(Math.pow(u,0.72)*Math.PI);
+const halfW=taper*size*(isBud?0.15:0.25)*(0.35+0.65*bloom);
+const stepsV=Math.max(1,Math.round(halfW*26));
+for(let vi=-stepsV;vi<=stepsV;vi++){
+const v=stepsV===0?0:vi/stepsV;
+const recurve=isBud?-0.18*u*u:Math.pow(u,2.2)*0.55*openA;
+const tilt=0.14+openA*0.88+recurve,r=u*len;
+const rib=(1-Math.abs(v))*0.045*Math.sin(u*Math.PI);
+let lx=Math.sin(tilt)*r+rib*Math.cos(tilt),ly=Math.cos(tilt)*r-rib*Math.sin(tilt),lz=v*halfW;
+const ca=Math.cos(baseA),sa=Math.sin(baseA);
+let fx=lx*ca-lz*sa,fz=lx*sa+lz*ca,fy=ly;
+const or=rotVec(fx,fy,fz,rx,ry,rz);
+let wx=or.at(0)+ox,wy=or.at(1)+oy,wz=or.at(2)+oz;
+const cy=Math.cos(yaw),sy=Math.sin(yaw);
+let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
+const cp=Math.cos(pitch),sp=Math.sin(pitch);
+let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
+const vein=Math.abs(v)<0.22?0.18:0;
+const shade=Math.max(0.22,Math.min(1.05,0.28+u*0.62+vein+(finalZ+1)*0.16));
+const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
+pts.push({x:gx,y:gy,z:finalZ,shade,ch,tint:isBud&&u<0.35?"stem":"petal"});
+}}}
+if(!isBud&&bloom>0.25){
+for(let s=0;s<6;s++){
+const sa=(Math.PI*2*s)/6+0.3;
+for(let su=1;su<=5;su++){
+const u=su/5,sr=u*size*0.46*bloom,stilt=0.15+u*0.22*bloom;
+let lx=Math.sin(stilt)*sr,ly=Math.cos(stilt)*sr;
+let fx=lx*Math.cos(sa),fz=lx*Math.sin(sa),fy=ly;
+const or=rotVec(fx,fy,fz,rx,ry,rz);
+let wx=or.at(0)+ox,wy=or.at(1)+oy,wz=or.at(2)+oz;
+const cy=Math.cos(yaw),sy=Math.sin(yaw);
+let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
+const cp=Math.cos(pitch),sp=Math.sin(pitch);
+let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
+const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
+pts.push({x:gx,y:gy,z:finalZ,shade:su===5?1.0:0.72,ch,tint:su===5?"anther":"petal"});
+}}}}
+function addStem(pts,x0,y0,z0,x1,y1,z1,yaw,pitch,charRef){
+for(let i=0;i<=14;i++){
+const t=i/14,wx=x0+(x1-x0)*t,wy=y0+(y1-y0)*t,wz=z0+(z1-z0)*t;
+const cy=Math.cos(yaw),sy=Math.sin(yaw);
+let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
+const cp=Math.cos(pitch),sp=Math.sin(pitch);
+let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
+const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
+pts.push({x:gx,y:gy,z:finalZ,shade:0.45,ch,tint:"stem"});
+}}
+function draw(now){
+const t=(now-startTime)/1000,bloom=easeOutCubic((t-0.3)/3.8);
+const yaw=Math.sin(t*0.45)*0.48,pitch=0.14+Math.sin(t*0.6)*0.05;
+ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+const pts=new Array(),charRef={idx:0};
+addStem(pts,0,-0.85,0,0.18,-0.08,0.12,yaw,pitch,charRef);
+addStem(pts,0,-0.85,0,-0.34,-0.18,-0.05,yaw,pitch,charRef);
+addStem(pts,0,-0.85,0,-0.08,0.05,-0.12,yaw,pitch,charRef);
+addLily(pts,{ox:0.18,oy:-0.08,oz:0.12,rx:0.65,ry:-0.25,rz:-0.35,size:0.72,bloom,isBud:false,yaw,pitch,charRef});
+addLily(pts,{ox:-0.34,oy:-0.18,oz:-0.05,rx:0.55,ry:0.35,rz:0.45,size:0.56,bloom:easeOutCubic((t-0.6)/3.8),isBud:false,yaw,pitch,charRef});
+addLily(pts,{ox:0.02,oy:0.24,oz:-0.22,rx:0.35,ry:0.1,rz:-0.1,size:0.50,bloom:easeOutCubic((t-0.8)/3.8),isBud:false,yaw,pitch,charRef});
+addLily(pts,{ox:-0.08,oy:0.05,oz:-0.08,rx:0.22,ry:0.1,rz:0.58,size:0.58,bloom:0.1,isBud:true,yaw,pitch,charRef});
+pts.sort((a,b)=>a.z-b.z);
+const scale=Math.min(W,H)*0.46;
+ctx.font="bold 9.5px 'Courier New',monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+for(let i=0;i<pts.length;i++){
+const pt=pts.at(i);let r,g,b;
+if(pt.tint==="stem"){r=Math.round(95*pt.shade);g=Math.round(125*pt.shade);b=Math.round(75*pt.shade)}
+else if(pt.tint==="anther"){r=245;g=195;b=205}
+else{r=Math.round(238*pt.shade);g=Math.round(128*pt.shade);b=Math.round(162*pt.shade)}
+ctx.fillStyle=`rgb(${r},${g},${b})`;
+ctx.fillText(pt.ch,W/2+pt.x*scale,H*0.52-pt.y*scale);
+}
+requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
 </body>
 </html>
