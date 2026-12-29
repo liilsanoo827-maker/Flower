@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>для тебя 🌸</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: #ff4da6;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 72vh;
+    }
+    .terminal {
+      width: 92%;
+      max-width: 440px;
+      height: 24vh;
+      margin-bottom: 16px;
+      background: rgba(18, 18, 22, 0.92);
+      border: 1px solid rgba(255, 77, 166, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 0 25px rgba(255, 42, 133, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .term-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #8e8e93;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .term-title { margin-left: auto; margin-right: auto; }
+    .term-body {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #d1d1d6;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .kw { color: #ff79c6; }
+    .fn { color: #50fa7b; }
+    .str { color: #f1fa8c; }
+    .num { color: #bd93f9; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="terminal">
+    <div class="term-header">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="term-title">bloom.py — main()</span>
+    </div>
+    <div class="term-body" id="codeBox"></div>
+  </div>
+
+  <script>
+    const PHRASE = "для тебя ";
+    const FLOWER_RGB = new Array(255, 60, 150);
+    const LAYERS = new Array(5, 8, 11, 14, 16);
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    let W, H;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const codeLines = new Array(
+      '<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):',
+      '    k = LAYERS.at(layer)',
+      '    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span>',
+      '    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))',
+      '    width = length * math.sin(math.pi * u) ** <span class="num">0.75</span>',
+      '    <span class="kw">return</span> rotate(phi, along(u * length, a), v * width)',
+      '',
+      '<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
+      '    bloom = ease((t - <span class="num">0.4</span>) / <span class="num">3.8</span>)',
+      '    screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)',
+      '',
+      '<span class="kw">def</span> <span class="fn">main</span>():',
+      '    screen = Screen(title=<span class="str">"' + PHRASE.trim() + ' 🌸"</span>)',
+      '    <span class="kw">while</span> screen.open: screen.flip(fps=<span class="num">60</span>)'
+    );
+
+    let lineIdx = 0;
+    const codeBox = document.getElementById("codeBox");
+    setInterval(() => {
+      if (lineIdx < codeLines.length) {
+        codeBox.innerHTML += codeLines.at(lineIdx) + "\n";
+        codeBox.scrollTop = codeBox.scrollHeight;
+        lineIdx++;
+      }
+    }, 260);
+
+    const startTime = performance.now();
+
+    function easeOutCubic(x) {
+      x = Math.max(0, Math.min(1, x));
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    function draw(now) {
+      const t = (now - startTime) / 1000;
+      const bloom = easeOutCubic((t - 0.3) / 3.5);
+      const yaw = t * 0.55;
+      const pitch = 0.52 + Math.sin(t * 0.7) * 0.08;
+
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+
+      const points = new Array();
+      const scale = Math.min(W, H) * 0.34;
+      let charCounter = 0;
+
+      for (let l = 0; l < LAYERS.length; l++) {
+        const count = LAYERS.at(l);
+        const layerRatio = l / (LAYERS.length - 1);
+        const maxTilt = 0.18 + layerRatio * 1.05;
+        const tilt = 0.08 + maxTilt * bloom;
+        const petalLen = (0.48 + layerRatio * 0.55) * (0.35 + 0.65 * bloom);
+
+        for (let p = 0; p < count; p++) {
+          const baseAngle = (Math.PI * 2 * p) / count + l * 0.45;
+
+          for (let ui = 1; ui <= 9; ui++) {
+            const u = ui / 9;
+            const halfW = Math.sin(Math.PI * u) * (0.22 + layerRatio * 0.16) * (0.3 + 0.7 * bloom);
+            const stepsV = Math.max(1, Math.round(halfW * 18));
+
+            for (let vi = -stepsV; vi <= stepsV; vi++) {
+              const v = stepsV === 0 ? 0 : vi / stepsV;
+              const r = u * petalLen;
+              const cup = (1 - v * v) * 0.14 * Math.sin(Math.PI * u);
+
+              let lx = Math.sin(tilt) * r + cup * Math.cos(tilt);
+              let ly = Math.cos(tilt) * r - cup * Math.sin(tilt);
+              let lz = v * halfW;
+
+              const cosA = Math.cos(baseAngle);
+              const sinA = Math.sin(baseAngle);
+              let wx = lx * cosA - lz * sinA;
+              let wz = lx * sinA + lz * cosA;
+              let wy = ly;
+
+              const cosY = Math.cos(yaw);
+              const sinY = Math.sin(yaw);
+              let rx = wx * cosY - wz * sinY;
+              let rz = wx * sinY + wz * cosY;
+
+              const cosP = Math.cos(pitch);
+              const sinP = Math.sin(pitch);
+              let ry = wy * cosP - rz * sinP;
+              let fz = wy * sinP + rz * cosP;
+
+              const shade = Math.max(0.25, Math.min(1, 0.35 + u * 0.55 + (fz + 1) * 0.2));
+              const ch = PHRASE.charAt(charCounter % PHRASE.length);
+              charCounter++;
+
+              points.push({
+                x: W / 2 + rx * scale,
+                y: H * 0.54 - ry * scale,
+                z: fz,
+                shade,
+                ch
+              });
+            }
+          }
+        }
+      }
+
+      points.sort((a, b) => a.z - b.z);
+      ctx.font = "bold 10px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const R = FLOWER_RGB.at(0);
+      const G = FLOWER_RGB.at(1);
+      const B = FLOWER_RGB.at(2);
+
+      for (let i = 0; i < points.length; i++) {
+        const pt = points.at(i);
+        const r = Math.round(R * pt.shade);
+        const g = Math.round(G * pt.shade);
+        const b = Math.round(B * pt.shade);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillText(pt.ch, pt.x, pt.y);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
