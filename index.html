@@ -3,133 +3,172 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>дурак 🌺</title>
+<title>дурак ✨</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;color:#d87a96;font-family:'Courier New',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-canvas{display:block;width:100%;height:73vh}
-.terminal{width:92%;max-width:440px;height:23vh;margin-bottom:16px;background:rgba(16,14,18,.92);border:1px solid rgba(216,122,150,.25);border-radius:12px;padding:10px 14px;box-shadow:0 0 25px rgba(180,65,100,.16);display:flex;flex-direction:column;overflow:hidden}
-.term-header{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:#8e8e93}
-.dot{width:10px;height:10px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
-.term-title{margin:0 auto}
-.term-body{font-size:11px;line-height:1.45;color:#d1d1d6;white-space:pre;overflow:hidden}
-.kw{color:#e07a9a}.fn{color:#78dce8}.str{color:#f5b8c8}.num{color:#bd93f9}
+body{background:#000;color:#ff8fb3;font-family:'Courier New',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+canvas{display:block;width:100%;height:71vh}
+.term{width:94%;max-width:450px;height:25vh;margin-bottom:14px;background:rgba(10,10,14,.92);border-top:1px solid rgba(255,143,179,.22);padding:8px 12px;display:flex;flex-direction:column;overflow:hidden}
+.t-head{font-size:12px;color:#b8b8c0;margin-bottom:6px;letter-spacing:.4px}
+.t-body{font-size:10px;line-height:1.42;color:#8e8e98;white-space:pre;overflow:hidden}
+.ln{color:#52525c}.kw{color:#ff79a8}.num{color:#d8a6ff}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
-<div class="terminal">
-<div class="term-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="term-title">lilies.py — bloom()</span></div>
-<div class="term-body" id="codeBox"></div>
+<canvas id="c"></canvas>
+<div class="term">
+<div class="t-head">diamondart.dev</div>
+<div class="t-body" id="box"></div>
 </div>
 <script>
-const PHRASE="дурак ";
-const canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
+const WORD="дурак ";
+const c=document.getElementById("c"),ctx=c.getContext("2d");
 let W,H;
-function resize(){const d=Math.min(window.devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+function resize(){const d=Math.min(window.devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 window.addEventListener("resize",resize);resize();
-const codeLines=new Array(
-'<span class="kw">def</span> <span class="fn">lily_petal</span>(i, u, v, bloom):',
-'    arch = math.sin(u * math.pi * <span class="num">0.85</span>) * bloom',
-'    taper = (<span class="num">1</span> - u) ** <span class="num">0.62</span> * math.sin(u * math.pi)',
-'    <span class="kw">return</span> curve_recurve(i * <span class="num">60</span>, u, v * taper, arch)',
-'',
-'<span class="kw">def</span> <span class="fn">bouquet</span>(screen, t):',
-'    bloom = ease((t - <span class="num">0.3</span>) / <span class="num">3.6</span>)',
-'    render_stems(count=<span class="num">3</span>, bud=<span class="num">True</span>)',
-'',
-'<span class="kw">def</span> <span class="fn">main</span>():',
-'    screen = Screen(title=<span class="str">"дурак 🌺"</span>)',
-'    <span class="kw">while</span> screen.open: screen.flip(fps=<span class="num">60</span>)'
-);
-let lineIdx=0;const codeBox=document.getElementById("codeBox");
-setInterval(()=>{if(lineIdx<codeLines.length){codeBox.innerHTML+=codeLines.at(lineIdx)+"\n";codeBox.scrollTop=codeBox.scrollHeight;lineIdx++}},260);
-const startTime=performance.now();
-function easeOutCubic(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}
-function rotVec(x,y,z,rx,ry,rz){
+const code=[
+'<span class="ln">276</span> <span class="kw">def</span> petal_color(s, v, layer, float, core, warm):',
+'<span class="ln">278</span>   warm = np.clip(1.15 * layer, 0, 1)',
+'<span class="ln">280</span>   body = mix(TONE_PETAL_DEEP, TONE_PETAL_CREAM, warm)',
+'<span class="ln">283</span>   vein = np.sin(np.sin(math.pi * (5.5 * v + 0.6)))',
+'<span class="ln">291</span> <span class="kw">def</span> strands(self, rng, owner, points, count, spread):',
+'<span class="ln">296</span>   path = even_path_points(0.75, self.k)',
+'<span class="ln">303</span>   spread = (0.18 + 0.82 * smoothstep(0.05, 0.8, u))',
+'<span class="ln">312</span> <span class="kw">def</span> light(self, seconds, float, turn, ghosts):',
+'<span class="ln">315</span>   age = seconds - self.drawn',
+'<span class="ln">320</span>   moves = (motion / number) * np.arange(len(fl))'
+];
+let li=0;const box=document.getElementById("box");
+setInterval(()=>{box.innerHTML+=code[li%code.length]+"\n";if(box.children.length>14)box.innerHTML=box.innerHTML.split("\n").slice(-11).join("\n");li++},240);
+
+const t0=performance.now();
+function ease(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}
+
+const roses=[
+{ox:0.06,oy:-0.02,oz:0.14,rx:0.52,ry:-0.15,rz:-0.25,r:0.42,delay:0.5,layers:7},
+{ox:-0.34,oy:0.22,oz:-0.06,rx:0.42,ry:0.25,rz:0.35,r:0.35,delay:0.9,layers:6},
+{ox:0.28,oy:0.32,oz:-0.12,rx:0.38,ry:-0.28,rz:-0.32,r:0.33,delay:1.2,layers:6}
+];
+
+const motes=Array.from({length:170},(_,i)=>({
+a:i*2.39996,rad:0.15+((i*73)%100)/115,y:((i*37)%100)/60-0.65,
+sp:0.4+((i*19)%10)/15,ph:i*0.7,sz:0.7+((i*13)%10)/12
+}));
+
+function rot(x,y,z,rx,ry,rz){
 let c=Math.cos(rx),s=Math.sin(rx),y1=y*c-z*s,z1=y*s+z*c;y=y1;z=z1;
 c=Math.cos(ry);s=Math.sin(ry);let x1=x*c+z*s;z1=-x*s+z*c;x=x1;z=z1;
 c=Math.cos(rz);s=Math.sin(rz);x1=x*c-y*s;y1=x*s+y*c;
-return new Array(x1,y1,z);
+return[x1,y1,z];
 }
-function addLily(pts,o){
-const{ox,oy,oz,rx,ry,rz,size,bloom,isBud,yaw,pitch,charRef}=o;
-for(let p=0;p<6;p++){
-const layer=p%2,baseA=(Math.PI*2*p)/6+layer*0.08;
-const openA=isBud?0.06:(0.12+bloom*(0.95+layer*0.12));
-const len=size*(isBud?0.85:(0.48+0.56*bloom));
-for(let ui=1;ui<=13;ui++){
-const u=ui/13,taper=Math.pow(1-u*0.92,0.55)*Math.sin(Math.pow(u,0.72)*Math.PI);
-const halfW=taper*size*(isBud?0.15:0.25)*(0.35+0.65*bloom);
-const stepsV=Math.max(1,Math.round(halfW*26));
-for(let vi=-stepsV;vi<=stepsV;vi++){
-const v=stepsV===0?0:vi/stepsV;
-const recurve=isBud?-0.18*u*u:Math.pow(u,2.2)*0.55*openA;
-const tilt=0.14+openA*0.88+recurve,r=u*len;
-const rib=(1-Math.abs(v))*0.045*Math.sin(u*Math.PI);
-let lx=Math.sin(tilt)*r+rib*Math.cos(tilt),ly=Math.cos(tilt)*r-rib*Math.sin(tilt),lz=v*halfW;
-const ca=Math.cos(baseA),sa=Math.sin(baseA);
-let fx=lx*ca-lz*sa,fz=lx*sa+lz*ca,fy=ly;
-const or=rotVec(fx,fy,fz,rx,ry,rz);
-let wx=or.at(0)+ox,wy=or.at(1)+oy,wz=or.at(2)+oz;
-const cy=Math.cos(yaw),sy=Math.sin(yaw);
-let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
-const cp=Math.cos(pitch),sp=Math.sin(pitch);
-let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
-const vein=Math.abs(v)<0.22?0.18:0;
-const shade=Math.max(0.22,Math.min(1.05,0.28+u*0.62+vein+(finalZ+1)*0.16));
-const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
-pts.push({x:gx,y:gy,z:finalZ,shade,ch,tint:isBud&&u<0.35?"stem":"petal"});
-}}}
-if(!isBud&&bloom>0.25){
-for(let s=0;s<6;s++){
-const sa=(Math.PI*2*s)/6+0.3;
-for(let su=1;su<=5;su++){
-const u=su/5,sr=u*size*0.46*bloom,stilt=0.15+u*0.22*bloom;
-let lx=Math.sin(stilt)*sr,ly=Math.cos(stilt)*sr;
-let fx=lx*Math.cos(sa),fz=lx*Math.sin(sa),fy=ly;
-const or=rotVec(fx,fy,fz,rx,ry,rz);
-let wx=or.at(0)+ox,wy=or.at(1)+oy,wz=or.at(2)+oz;
-const cy=Math.cos(yaw),sy=Math.sin(yaw);
-let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
-const cp=Math.cos(pitch),sp=Math.sin(pitch);
-let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
-const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
-pts.push({x:gx,y:gy,z:finalZ,shade:su===5?1.0:0.72,ch,tint:su===5?"anther":"petal"});
-}}}}
-function addStem(pts,x0,y0,z0,x1,y1,z1,yaw,pitch,charRef){
-for(let i=0;i<=14;i++){
-const t=i/14,wx=x0+(x1-x0)*t,wy=y0+(y1-y0)*t,wz=z0+(z1-z0)*t;
-const cy=Math.cos(yaw),sy=Math.sin(yaw);
-let gx=wx*cy-wz*sy,gz=wx*sy+wz*cy;
-const cp=Math.cos(pitch),sp=Math.sin(pitch);
-let gy=wy*cp-gz*sp,finalZ=wy*sp+gz*cp;
-const ch=PHRASE.charAt(charRef.idx%PHRASE.length);charRef.idx++;
-pts.push({x:gx,y:gy,z:finalZ,shade:0.45,ch,tint:"stem"});
-}}
+
 function draw(now){
-const t=(now-startTime)/1000,bloom=easeOutCubic((t-0.3)/3.8);
-const yaw=Math.sin(t*0.45)*0.48,pitch=0.14+Math.sin(t*0.6)*0.05;
+const t=(now-t0)/1000;
+const stemGrow=ease(t/1.1);
+const yaw=Math.sin(t*0.35)*0.22;
 ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-const pts=new Array(),charRef={idx:0};
-addStem(pts,0,-0.85,0,0.18,-0.08,0.12,yaw,pitch,charRef);
-addStem(pts,0,-0.85,0,-0.34,-0.18,-0.05,yaw,pitch,charRef);
-addStem(pts,0,-0.85,0,-0.08,0.05,-0.12,yaw,pitch,charRef);
-addLily(pts,{ox:0.18,oy:-0.08,oz:0.12,rx:0.65,ry:-0.25,rz:-0.35,size:0.72,bloom,isBud:false,yaw,pitch,charRef});
-addLily(pts,{ox:-0.34,oy:-0.18,oz:-0.05,rx:0.55,ry:0.35,rz:0.45,size:0.56,bloom:easeOutCubic((t-0.6)/3.8),isBud:false,yaw,pitch,charRef});
-addLily(pts,{ox:0.02,oy:0.24,oz:-0.22,rx:0.35,ry:0.1,rz:-0.1,size:0.50,bloom:easeOutCubic((t-0.8)/3.8),isBud:false,yaw,pitch,charRef});
-addLily(pts,{ox:-0.08,oy:0.05,oz:-0.08,rx:0.22,ry:0.1,rz:0.58,size:0.58,bloom:0.1,isBud:true,yaw,pitch,charRef});
-pts.sort((a,b)=>a.z-b.z);
-const scale=Math.min(W,H)*0.46;
-ctx.font="bold 9.5px 'Courier New',monospace";ctx.textAlign="center";ctx.textBaseline="middle";
-for(let i=0;i<pts.length;i++){
-const pt=pts.at(i);let r,g,b;
-if(pt.tint==="stem"){r=Math.round(95*pt.shade);g=Math.round(125*pt.shade);b=Math.round(75*pt.shade)}
-else if(pt.tint==="anther"){r=245;g=195;b=205}
-else{r=Math.round(238*pt.shade);g=Math.round(128*pt.shade);b=Math.round(162*pt.shade)}
-ctx.fillStyle=`rgb(${r},${g},${b})`;
-ctx.fillText(pt.ch,W/2+pt.x*scale,H*0.52-pt.y*scale);
+ctx.globalCompositeOperation="lighter";
+const sc=Math.min(W,H)*0.52;
+const cx=W*0.5,cy=H*0.52;
+let ci=0;
+
+// Стебли из светящихся нитей
+roses.forEach((fl,idx)=>{
+const sx=fl.ox*0.25,sy=-0.88;
+const ex=fl.ox,ey=fl.oy,ez=fl.oz;
+const steps=28;
+for(let s=0;s<3;s++){
+ctx.beginPath();
+for(let i=0;i<=steps*stemGrow;i++){
+const u=i/steps;
+const wave=Math.sin(u*5+s*2+idx)*0.022*u;
+let wx=sx+(ex-sx)*u+wave,wy=sy+(ey-sy)*u,wz=ez*u;
+let gx=wx*Math.cos(yaw)-wz*Math.sin(yaw);
+const px=cx+gx*sc,py=cy-wy*sc;
+if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+if(i%4===0){
+ctx.fillStyle="rgba(215,130,155,0.55)";
+ctx.font="bold 8px 'Courier New'";
+ctx.fillText(WORD[(ci++)%WORD.length],px,py);
 }
+}
+ctx.strokeStyle=s===0?"rgba(220,120,150,0.45)":"rgba(150,90,115,0.28)";
+ctx.lineWidth=1.1;ctx.stroke();
+}
+});
+
+// Пышные светящиеся розы из нитей и букв
+roses.forEach((fl,fi)=>{
+const bl=ease((t-fl.delay)/2.8);
+if(bl<=0.01)return;
+for(let l=0;l<fl.layers;l++){
+const lr=l/(fl.layers-1);
+const pCount=5+l*2;
+const rad=fl.r*(0.18+0.82*lr)*(0.25+0.75*bl);
+const cup=(1-lr)*0.65+0.25*bl;
+for(let p=0;p<pCount;p++){
+const baseA=(Math.PI*2*p)/pCount+l*1.15+fi;
+for(let st=0;st<3;st++){
+const off=(st-1)*0.14;
+ctx.beginPath();
+const segs=16;
+for(let k=0;k<=segs;k++){
+const u=k/segs;
+const ang=baseA+(u-0.5)*(1.35-lr*0.35);
+const ruff=Math.sin(u*Math.PI*3+l)*0.035*lr;
+const rNow=rad*(0.45+0.55*Math.sin(u*Math.PI))+ruff+off*0.04;
+let lx=Math.cos(ang)*rNow;
+let lz=Math.sin(ang)*rNow;
+let ly=(Math.sin(u*Math.PI)*0.16*(1-lr*0.5)-lr*0.08*bl)+off*0.03;
+const[rx,ry,rz]=rot(lx,ly,lz,fl.rx,fl.ry,fl.rz);
+let wx=rx+fl.ox,wy=ry+fl.oy,wz=rz+fl.oz;
+let gx=wx*Math.cos(yaw)-wz*Math.sin(yaw);
+const px=cx+gx*sc,py=cy-wy*sc;
+if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+if(k%4===1&&st===1){
+const glow=0.45+0.55*Math.sin(t*3+l+p);
+ctx.fillStyle=`rgba(255,${Math.round(165+75*(1-lr))},${Math.round(195+55*(1-lr))},${0.45+0.45*glow})`;
+ctx.font=`bold ${8+Math.round((1-lr)*2)}px 'Courier New'`;
+ctx.fillText(WORD[(ci++)%WORD.length],px,py);
+}
+}
+const pulse=0.75+0.25*Math.sin(t*2.6+l*0.8+p);
+const gCol=Math.round(115+115*(1-lr));
+const bCol=Math.round(150+95*(1-lr));
+ctx.strokeStyle=`rgba(255,${gCol},${bCol},${(0.16+0.22*(1-lr))*pulse*bl})`;
+ctx.lineWidth=st===1?1.15:0.7;
+ctx.stroke();
+}
+}
+}
+});
+
+// Сверкающие летающие искры и буквы вокруг букета
+const sparkFade=ease((t-1.4)/2.0);
+if(sparkFade>0){
+motes.forEach((m,i)=>{
+const ang=m.a+t*0.18*m.sp;
+const floatY=m.y+Math.sin(t*m.sp+m.ph)*0.07;
+const wx=Math.cos(ang)*m.rad;
+const wz=Math.sin(ang)*m.rad;
+const gx=wx*Math.cos(yaw)-wz*Math.sin(yaw);
+const px=cx+gx*sc,py=cy-floatY*sc;
+const tw=Math.pow(0.5+0.5*Math.sin(t*4.2*m.sp+m.ph),2);
+const al=tw*sparkFade*0.85;
+if(i%6===0){
+ctx.fillStyle=`rgba(255,190,215,${al})`;
+ctx.font="bold 9px 'Courier New'";
+ctx.fillText(WORD[i%WORD.length],px,py);
+}else{
+ctx.fillStyle=`rgba(255,215,230,${al})`;
+ctx.beginPath();
+ctx.arc(px,py,m.sz*(0.6+tw*0.9),0,Math.PI*2);
+ctx.fill();
+}
+});
+}
+
+ctx.globalCompositeOperation="source-over";
 requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
